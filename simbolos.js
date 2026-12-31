@@ -1,0 +1,31 @@
+/* Un símbolo dibujado para cada mujer (no son retratos). Lienzo de 120 x 120.
+   Si en mujeres.js se agrega  foto: 'fotos/nombre.jpg', credito: 'Autoría y licencia',
+   la ficha muestra la foto en lugar del símbolo. */
+{
+const T = '#2b1450', C = '#fff4df', A = '#ffcb3d', R = '#ff4f7b', V = '#2fa35a', L = '#8a4fd0', W = '#ffffff';
+const p = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`, l = (d, c = T, w = 4) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, r = (x, y, w, h, f, q = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
+/* pañuelo atado, visto de frente */
+const panuelo = (f, s, x = 0, y = 0, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${p('M60 22C36 22 26 42 28 66C32 78 44 84 52 88L60 80L68 88C76 84 88 78 92 66C94 42 84 22 60 22Z', f)}${p('M60 36C46 36 41 48 43 62C46 74 54 79 60 80C66 79 74 74 77 62C79 48 74 36 60 36Z', s)}${p('M56 82L40 102L54 98L60 86L66 98L80 102L64 82Z', f)}${c(60, 84, 5, s)}</g>`;
+window.SIMBOLOS = {
+  remedios: l('M34 20V104', T, 5) + p('M36 24C52 16 66 32 92 24V40C66 48 52 32 36 40Z', '#6fc0ea') + p('M36 40C52 32 66 48 92 40V56C66 64 52 48 36 56Z', W) + p('M36 56C52 48 66 64 92 56V72C66 80 52 64 36 72Z', '#6fc0ea') + c(34, 18, 5, R),
+  dora: p('M20 40L100 40L60 92Z', V) + p('M20 40C10 34 10 48 18 52L26 46ZM100 40C110 34 110 48 102 52L94 46Z', '#23834a') + l('M36 50H84M48 64H72', C, 4),
+  azucena: panuelo(W, '#e3dcf0'),
+  julieta: r(26, 54, 68, 46, L, 5) + r(20, 46, 80, 14, T, 4) + r(44, 51, 32, 4, C, 2) + `<g transform="rotate(-8 60 34)">${r(44, 14, 32, 38, W, 2)}${l('M51 32L58 39L69 24', V, 5)}</g>` + r(50, 72, 20, 14, A, 2),
+  sonia: panuelo(W, '#e3dcf0', 0, -4) + p('M60 66C54 56 44 62 48 70C50 75 60 82 60 82C60 82 70 75 72 70C76 62 66 56 60 66Z', R, 'transform="translate(0 -18)"'),
+  ramona: c(60, 46, 20, R) + p('M14 82C34 66 86 66 106 82V104H14Z', '#8a5a34') + l('M60 84V48', V, 5) + p('M60 62C42 62 36 50 36 42C52 42 60 50 60 62ZM60 54C78 54 84 42 84 32C68 32 60 42 60 54Z', V) + l('M26 92H94', '#6d4426', 3),
+  virginia: `<g transform="rotate(-6 60 60)">${r(26, 18, 68, 86, W, 3)}${`<text x="60" y="34" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="10" fill="${T}">La Voz</text><text x="60" y="45" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="10" fill="${T}">de la Mujer</text>`}${l('M34 51H86', T, 2)}${r(34, 58, 24, 22, R, 1)}${l('M64 60H86M64 67H86M64 74H86M64 81H80M34 88H86M34 95H70', '#8c80a3', 3)}</g>`,
+  rosita: r(16, 24, 88, 62, '#7d5530', 4) + r(22, 30, 76, 50, '#1f6b47', 2) + l('M32 62L42 44L52 62M36 56H48', C, 3) + l('M62 48H74M68 42V54M82 44H90M82 52H90', C, 3) + l('M36 86L28 104M84 86L92 104', '#7d5530', 5) + r(44, 82, 18, 5, C, 2),
+  aime: p('M10 92L36 56L52 76L74 44L110 92Z', '#7aa7c7') + p('M74 44L64 58L72 64L78 56L86 62Z', W) + r(52, 20, 18, 32, T, 9) + l('M46 40C46 58 76 58 76 40M61 56V72M50 72H72', T, 4) + l('M88 40V20L102 16V34', R, 4) + c(84, 40, 5, R) + c(98, 34, 5, R),
+  ineslolin: panuelo(W, '#e3dcf0', 0, 18, .7) + panuelo(C, '#efe0c4', 38, 26, .7),
+  florencia: l('M60 14V26', T, 6) + p('M60 22C40 22 38 46 36 62C34 74 28 78 26 86H94C92 78 86 74 84 62C82 46 80 22 60 22Z', R) + r(24, 84, 72, 8, T, 4) + c(60, 98, 7, T) + l('M46 40C44 48 44 56 43 62', '#ff9bb3', 5) + l('M16 40C12 50 12 58 16 66M104 40C108 50 108 58 104 66', T, 4),
+  diana: l('M28 16V106', T, 5) + ['#6fc9ee', '#f7a8c0', W, '#f7a8c0', '#6fc9ee'].map((f, i) => p(`M30 ${22 + i * 11}C50 ${14 + i * 11} 70 ${32 + i * 11} 98 ${22 + i * 11}V${33.4 + i * 11}C70 ${43.4 + i * 11} 50 ${25.4 + i * 11} 30 ${33.4 + i * 11}Z`, f)).join('') + c(28, 15, 5, L),
+  marina: `<ellipse cx="58" cy="62" rx="36" ry="38" fill="#7d4a2a"/><ellipse cx="54" cy="62" rx="32" ry="36" fill="${C}"/>` + l('M30 40C44 54 64 54 78 40M30 84C44 70 64 70 78 84', '#d9b98a', 3) + l('M108 24L72 56', '#7d4a2a', 5) + c(70, 58, 7, R) + [[86, 84, R], [92, 92, V], [84, 98, L]].map(([x, y, f]) => c(x, y, 6, f)).join(''),
+  martina: p('M60 16C32 16 22 42 28 66C32 84 40 96 46 102L56 94C48 84 42 74 40 62C36 44 44 32 60 32C76 32 84 44 80 62C78 74 72 84 64 94L74 102C80 96 88 84 92 66C98 42 88 16 60 16Z', '#8c80a3') + [[33, 44], [35, 64], [43, 82], [87, 44], [85, 64], [77, 82], [60, 24]].map(([x, y]) => c(x, y, 3.2, T)).join(''),
+  melitona: p('M54 66C54 84 52 96 44 104H76C68 96 66 84 66 66Z', '#7d4a2a') + l('M60 74L40 54M60 70L82 50', '#7d4a2a', 6) + c(38, 44, 20, V) + c(80, 42, 21, V) + c(58, 30, 22, '#3db56a') + [[36, 42], [52, 26], [66, 34], [80, 38], [88, 50], [44, 54]].map(([x, y]) => c(x, y, 3.6, A)).join(''),
+  emma: r(36, 14, 48, 40, W, 2) + l('M44 24H76M44 32H76M44 40H64', '#8c80a3', 3) + r(22, 46, 76, 14, T, 6) + p('M26 58H94L102 100H18Z', L) + [70, 80, 90].map((y, j) => [0, 1, 2, 3, 4, 5].map(i => c(35 + i * 10, y, 3.6, j === 1 ? A : C)).join('')).join(''),
+  lohana: r(36, 22, 48, 10, '#7d5530', 3) + r(36, 86, 48, 10, '#7d5530', 3) + r(42, 32, 36, 54, R, 2) + l('M42 42L78 48M42 52L78 58M42 62L78 68M42 72L78 78', '#ff9bb3', 3) + l('M78 78C96 76 92 56 100 40', R, 3) + l('M104 14L98 56', T, 4) + l('M103.5 18L102.5 25', C, 2),
+  carolina: p('M60 34C46 24 28 24 16 30V90C28 84 46 84 60 94C74 84 92 84 104 90V30C92 24 74 24 60 34Z', W) + l('M60 34V94', '#cfc3df', 3) + l('M26 44C36 41 44 42 50 45M26 56C36 53 44 54 50 57M26 68C36 65 44 66 50 69', '#8c80a3', 3) + p('M82 50C76 40 66 46 70 55C72 61 82 69 82 69C82 69 92 61 94 55C98 46 88 40 82 50Z', R),
+  /* tres flores juntas */
+  viajeras93: '<g fill="none" stroke="#1c6e46" stroke-width="5" stroke-linecap="round"><path d="M60 112 C58 90 34 78 30 50"/><path d="M60 112 C60 90 60 64 60 36"/><path d="M60 112 C62 90 86 78 90 50"/></g><path d="M58 92 q-16 -2 -20 -14 q16 0 20 14z M62 88 q16 -2 20 -14 q-16 0 -20 14z" fill="#2fa35a"/>' + [[30, 42, '#ff4f7b'], [60, 26, '#7a4bc2'], [90, 42, '#fff4df']].map(([x, y, c]) => [0, 72, 144, 216, 288].map(a => `<ellipse cx="${x}" cy="${y - 11}" rx="7.5" ry="10" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y}" r="6.5" fill="#3d1f6b"/>`).join('') + '<path d="M44 108 h32 l-5 12 h-22z" fill="#5a2f96"/>',
+};
+}
