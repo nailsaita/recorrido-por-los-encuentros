@@ -1,14 +1,14 @@
 /* =====================================================================
    MEMORIA: las nombramos.
    1. «¡Presente!» antes de cada marcha
-   2. «La nombramos» al terminar un año
-   3. Carteles con nombres que lleva la gente en la marcha
-   4. La página «Memoria» del menú
+   2. Carteles con nombres que lleva la gente en la marcha
+   3. La página «Memoria» del menú
 
    Para sumar, corregir o sacar un nombre hay tres listas:
      RECORDADAS  las que tienen su historia
      TERRITORIOS todos los nombres, por provincia
      MARCHAS     a quiénes se nombra antes de cada marcha, y por qué
+   Si existe observatorio.js (se arma con importar-nombres.html), suma esos nombres.
 
    CÓMO LAS NOMBRAMOS
    - Se cuenta quiénes eran. Nunca cómo las mataron, ni quién lo hizo.
@@ -17,113 +17,93 @@
    - Antes de publicar un nombre, hablarlo con su familia o su organización.
    ===================================================================== */
 {
+/* cambia con cada entrega: se lee al final de la página Memoria, para saber qué está publicado */
+const VERSION = 7;
 /* Mail o teléfono para que una familia pida corregir o sacar un nombre. Si queda vacío, no se muestra. */
 const CONTACTO = '';
 
 /* nombres:  como van en los carteles y en el «¡Presente!»
-   anios:    en qué años del recorrido se las nombra
    desde:    desde qué año pueden aparecer en los carteles de las marchas
-   breve:    dos renglones, al terminar el año
    historia: lo que se lee en la página Memoria
    fuentes:  [nombre, enlace] */
 const RECORDADAS = [
-  { nombres: ['María Soledad Morales'], anios: [1992], desde: 1990, lugar: 'Catamarca, 1990',
-    breve: 'Iba a quinto año en Catamarca y soñaba con ser docente. Sus compañeras salieron a la calle por ella.',
+  { nombres: ['María Soledad Morales'], desde: 1990, lugar: 'Catamarca, 1990',
     historia: 'Cursaba quinto año en el Colegio del Carmen y San José. Tenía siete hermanos y soñaba con ser madre y docente. Sus compañeras de escuela empezaron las marchas del silencio, que después juntaron a miles de personas.',
     fuentes: [['Elonce', 'https://www.elonce.com/uid-850614'], ['La Nación', 'https://www.lanacion.com.ar/politica/maria-soledad-morales-pelloni-nid2442625/']] },
 
-  { nombres: ['Irma Bonsignori', 'Adelaida Becerra de Arias', 'Chala Sánchez'], anios: [1993], desde: 1993, lugar: 'Camino a Tucumán, 1993', viajeras: true,
-    breve: 'Viajaban al Encuentro de Tucumán y murieron en un accidente en el camino. Llegan con nosotras.',
+  { nombres: ['Irma Bonsignori', 'Adelaida Becerra de Arias', 'Chala Sánchez'], desde: 1993, lugar: 'Camino a Tucumán, 1993', viajeras: true,
     historia: 'Irma, Adelaida e Isabel «Chala» Sánchez viajaban al Encuentro de Tucumán y murieron en un accidente en el camino. Las nombramos para que sigan llegando con nosotras.',
     fuentes: [['Nota al Pie', 'https://www.notaalpie.com.ar/2021/06/13/los-encuentros-nacionales-de-mujeres-la-decada-de-los-90/']] },
 
-  { nombres: ['Verónica Villar', 'María Emilia González', 'Paula González'], anios: [1998], desde: 1997, lugar: 'Cipolletti, Río Negro, 1997',
-    breve: 'Amigas de Cipolletti. Verónica estudiaba Agronomía; María Emilia, para maestra jardinera; Paula iba a la secundaria.',
+  { nombres: ['Verónica Villar', 'María Emilia González', 'Paula González'], desde: 1997, lugar: 'Cipolletti, Río Negro, 1997',
     historia: 'María Emilia y Paula eran hermanas, y Verónica, su amiga. Verónica estudiaba Agronomía. María Emilia se formaba como maestra jardinera. Paula estaba en la secundaria y le interesaba el turismo. Cipolletti sigue marchando por ellas.',
     fuentes: [['Noticias NQN', 'https://www.noticiasnqn.com.ar/noticias/2025/11/09/323135-se-cumplen-28-anos-del-primer-triple-crimen-de-cipolletti'], ['Diario Río Negro', 'https://www.rionegro.com.ar/a-20-anos-del-triple-crimen-jj3847579/']] },
 
-  { nombres: ['Leyla Bshier Nazar', 'Patricia Villalba'], anios: [2003], desde: 2003, lugar: 'Santiago del Estero, 2003',
-    breve: 'Dos jóvenes de Santiago del Estero. Sus familias convocaron marchas de silencio para pedir verdad y justicia.',
+  { nombres: ['Leyla Bshier Nazar', 'Patricia Villalba'], desde: 2003, lugar: 'Santiago del Estero, 2003',
     historia: 'Patricia trabajaba en una verdulería y era la hija más chica de Olga, que encabezó las marchas de silencio por las dos. De Leyla se escribió mucho con prejuicio y muy poco sobre quién era. Nos falta contar su historia como merece.',
     fuentes: [['Las 12, Página/12', 'https://www.pagina12.com.ar/diario/suplementos/las12/10-893-2003-12-05.html'], ['Diario Río Negro', 'https://www.rionegro.com.ar/?p=90715']] },
 
-  { nombres: ['Paulina Lebbos'], anios: [2009], desde: 2006, lugar: 'Tucumán, 2006',
-    breve: 'Estudiaba Comunicación Social en Tucumán y era mamá. Su papá marchó por ella todos los martes, durante años.',
+  { nombres: ['Paulina Lebbos'], desde: 2006, lugar: 'Tucumán, 2006',
     historia: 'Estudiaba Comunicación Social en la universidad pública de Tucumán y tenía una hija chiquita. Su papá, Alberto, dio vueltas a la plaza Independencia todos los martes, durante años, para pedir justicia.',
     fuentes: [['Tiempo Argentino', 'https://www.tiempoar.com.ar/ta_article/veinte-anos-de-impunidad-el-femicidio-de-paulina-lebbos-en-tucuman/'], ['Todo Jujuy', 'https://www.todojujuy.com/policiales/tucuman-dos-imputados-la-muerte-paulina-lebbos-n146170']] },
 
-  { nombres: ['Pepa Gaitán'], anios: [2010, 2026], desde: 2010, lugar: 'Córdoba, 2010',
-    breve: 'Cordobesa, lesbiana e hincha de Belgrano. Por ella, el 7 de marzo es el Día de la Visibilidad Lésbica.',
+  { nombres: ['Pepa Gaitán'], desde: 2010, lugar: 'Córdoba, 2010',
     historia: 'Natalia, «la Pepa», era cordobesa, lesbiana y fanática de Belgrano. Vivía en barrio Parque Liceo, donde su mamá llevaba adelante una asociación solidaria. Por ella, cada 7 de marzo es el Día de la Visibilidad Lésbica.',
     fuentes: [['Tiempo Argentino', 'https://www.tiempoar.com.ar/ta_article/por-que-el-7m-es-el-dia-de-la-visibilidad-lesbica-la-historia-de-pepa-gaitan/amp/'], ['La Izquierda Diario', 'https://www.izquierdadiario.es/Justicia-por-la-Pepa-Gaitan']] },
 
-  { nombres: ['Marcela Chocobar'], anios: [2023], desde: 2015, lugar: 'Río Gallegos, 2015',
-    breve: 'Joven trans de Río Gallegos. Su hermana la recuerda divertida, muy buena con su familia y con ganas de salir a bailar.',
+  { nombres: ['Marcela Chocobar'], desde: 2015, lugar: 'Río Gallegos, 2015',
     historia: 'Era una joven trans de Río Gallegos y trabajaba en una empresa de limpieza. Su hermana Elizabeth la recuerda divertida, muy buena con su familia y con ganas de salir a bailar. Sus hermanas nunca dejaron de marchar por ella.',
     fuentes: [['La Izquierda Diario', 'https://www.izquierdadiario.es/A-siete-meses-del-asesinato-de-Marcela-Chocobar-los-familiares-siguen-exigiendo-justicia'], ['Agencia Presentes', 'https://agenciapresentes.org/en/2017/09/07/a-dos-anos-del-crimen-de-marcela-chocobar-el-cuerpo-no-aparece/']] },
 
-  { nombres: ['Diana Sacayán'], anios: [2015], desde: 2015, lugar: 'Buenos Aires, 2015',
-    breve: 'Activista travesti. Impulsó el cupo laboral travesti trans, y la ley nacional lleva su nombre y el de Lohana Berkins.',
+  { nombres: ['Diana Sacayán'], desde: 2015, lugar: 'Buenos Aires, 2015',
     historia: 'Amancay Diana nació en Tucumán y creció en La Matanza. Fundó el Movimiento Antidiscriminatorio de Liberación e impulsó el cupo laboral travesti trans: la ley nacional lleva su nombre y el de Lohana Berkins. En 2018, un fallo argentino habló por primera vez de travesticidio. Después, otro tribunal sacó de la condena el odio a la identidad de género, y ese reconocimiento se sigue reclamando.',
     fuentes: [['Palabras del Derecho', 'https://www.palabrasdelderecho.com.ar/articulo/7197/En-memoria-de-Diana-Sacayan-el-recorrido-judicial-de-su-caso']] },
 
-  { nombres: ['Lucía Pérez'], anios: [2016], desde: 2016, lugar: 'Mar del Plata, 2016',
-    breve: 'Le gustaban el dibujo, la pintura y los animales. Quería ser veterinaria.',
+  { nombres: ['Lucía Pérez'], desde: 2016, lugar: 'Mar del Plata, 2016',
     historia: 'Vivía en Mar del Plata con su mamá Marta, su papá Guillermo y su hermano Matías. Le gustaban el dibujo, la pintura y los animales, y quería ser veterinaria. El primer paro nacional de mujeres también fue por ella.',
     fuentes: [['La Capital de Mar del Plata', 'https://www.lacapitalmdp.com/mirtha-legrand-recibio-como-invitado-al-hermano-de-lucia/'], ['BBC Mundo, en T13', 'https://www.t13.cl/noticia/mundo/el-calvario-madre-adolescente-argentina-asesinada-se-moviliza-america-latina']] },
 
-  { nombres: ['Micaela García'], anios: [2017], desde: 2017, lugar: 'Gualeguay, Entre Ríos, 2017',
-    breve: '«La Negra» estudiaba Educación Física y militaba en Ni Una Menos. La Ley Micaela lleva su nombre.',
+  { nombres: ['Micaela García'], desde: 2017, lugar: 'Gualeguay, Entre Ríos, 2017',
     historia: 'Le decían «la Negra». Era de Concepción del Uruguay, estudiaba Educación Física y militaba en el Movimiento Evita y en Ni Una Menos. La Ley Micaela, que obliga a capacitar en género a quienes trabajan en el Estado, lleva su nombre. Su familia creó una fundación para seguir su camino.',
     fuentes: [['La Nación', 'https://www.lanacion.com.ar/comunidad/niunamenos-la-historia-horror-lucha-justicia-detras-nid2372839/'], ['A24', 'https://www.a24.com/policiales/micaela-garcia-el-femicidio-la-militante-del-ni-una-menos-que-blanqueo-la-urgencia-la-perspectiva-genero-el-estado-n1021350']] },
 
-  { nombres: ['Azul Montoro'], anios: [2018, 2026], desde: 2017, lugar: 'Córdoba, 2017',
-    breve: 'Mujer trans, nacida en San Luis, que vivía en Córdoba. Su familia y sus amigas siempre la acompañaron.',
+  { nombres: ['Azul Montoro'], desde: 2017, lugar: 'Córdoba, 2017',
     historia: 'Era de San Luis y vivía en Córdoba. Su mamá, Alejandrina, contó que Azul se sintió mujer desde chiquita y que la familia siempre la acompañó. Su caso fue el primero por el asesinato de una mujer trans que llegó a juicio en Córdoba.',
     fuentes: [['Agencia Presentes', 'https://agenciapresentes.org/en/2019/08/22/juicio-azul-montoro-inedita-condena-por-femicidio-a-joven-trans/']] },
 
-  { nombres: ['Pamela Cobbas', 'Roxana Figueroa', 'Andrea Amarante'], anios: [2024], desde: 2024, lugar: 'Barracas, Buenos Aires, 2024',
-    breve: 'Tres lesbianas que compartían casa en Barracas. Pamela y Roxana eran pareja. Andrea había sobrevivido a Cromañón.',
+  { nombres: ['Pamela Cobbas', 'Roxana Figueroa', 'Andrea Amarante'], desde: 2024, lugar: 'Barracas, Buenos Aires, 2024',
     historia: 'Pamela y Roxana eran pareja y vivían en Barracas. Andrea, sobreviviente de Cromañón, y su compañera Sofía estaban viviendo con ellas. Una placa en el barrio las recuerda y dice que fue lesbicidio. Sofía sobrevivió.',
     fuentes: [['Amnistía Internacional', 'https://www.es.amnesty.org/en-que-estamos/blog/historia/articulo/crimen-barracas-lesbicidio-odio-lgbti/'], ['Agencia Presentes', 'https://agenciapresentes.org/en/2024/11/07/a-seis-meses-del-triple-lesbicidio-en-barracas-senalizan-el-hotel-para-recordar-a-pamela-roxana-y-andrea/']] },
 
-  { nombres: ['Yamila Cuello'], anios: [2009, 2026], desde: 2009, lugar: 'Córdoba, 2009', trata: true,
-    breve: 'Tenía 21 años y soñaba con ser abogada. Su hermana Soledad nunca dejó de buscarla. ¿Dónde está Yamila?',
+  { nombres: ['Yamila Cuello'], desde: 2009, lugar: 'Córdoba, 2009', trata: true,
     historia: 'Vivía con su abuela en barrio Coronel Olmedo, en la ciudad de Córdoba, y soñaba con ser abogada. Falta desde el 25 de octubre de 2009. Su hermana Soledad la buscó desde el primer día y denunció que fue víctima de trata. En 2025, un tribunal federal reconoció que la mataron. Su familia todavía no sabe dónde está.',
     fuentes: [['La Nación', 'https://www.lanacion.com.ar/comunidad/yamila-elizabeth-cuello-nid18022023/'], ['Enfant Terrible', 'https://enfantterrible.com.ar/derechos-humanos/juicio-yamila-cuello-trata-personas/'], ['Infobae', 'https://www.infobae.com/judiciales/2025/04/04/caso-yamila-cuello-condenaron-al-ex-novio-de-la-joven-desaparecida-en-2009-en-cordoba/']] },
 
-  { nombres: ['Marita Verón'], anios: [2002], desde: 2002, lugar: 'Tucumán, 2002', trata: true,
-    breve: 'La secuestró una red de trata en Tucumán. Su mamá, Susana Trimarco, la busca desde entonces.',
+  { nombres: ['Marita Verón'], desde: 2002, lugar: 'Tucumán, 2002', trata: true,
     historia: 'María de los Ángeles, «Marita», tenía 22 años cuando la secuestraron en San Miguel de Tucumán, el 3 de abril de 2002. Buscándola, su mamá, Susana Trimarco, ayudó a rescatar a muchas mujeres e hizo visible la trata en todo el país. Marita sigue desaparecida.',
     fuentes: [['BAE Negocios', 'https://www.baenegocios.com/sociedad/30-de-julio-Dia-Mundial-contra-la-Trata-de-Personas-un-reclamo-urgente-de-justicia-en-tiempos-de-Covid-20200729-0078.html'], ['Huella del Sur', 'https://huelladelsur.ar/2021/01/03/mirando-nos-hacia-el-norte-tucuman-primer-parada/']] },
 
-  { nombres: ['Andrea López'], anios: [2004], desde: 2004, lugar: 'Santa Rosa, La Pampa, 2004', trata: true,
-    breve: 'Pampeana, mamá de Emanuel. La colectiva Todas Somos Andrea la recuerda cada año.',
+  { nombres: ['Andrea López'], desde: 2004, lugar: 'Santa Rosa, La Pampa, 2004', trata: true,
     historia: 'Tenía 25 años y un hijo, Emanuel. Era víctima de explotación sexual. Su mamá, Julia Ferreyra, y la colectiva Todas Somos Andrea la recuerdan cada 10 de febrero en Santa Rosa. La justicia reconoció su femicidio, pero su familia sigue sin saber dónde está.',
     fuentes: [['Agencia FARCO', 'https://agencia.farco.org.ar/noticias/se-cumplieron-20-anos-del-femicidio-de-andrea-lopez-a-manos-del-proxeneta-victor-purreta/'], ['La Arena', 'https://www.laarena.com.ar/la-pampa/una-joven-mujer-que-no-pudo-escapar--2024211080']] },
 
-  { nombres: ['Florencia Pennacchi'], anios: [2005], desde: 2005, lugar: 'Neuquina, falta de Buenos Aires desde 2005', trata: true,
-    breve: 'Neuquina que se había mudado a Buenos Aires para estudiar. Su hermano Pedro la sigue buscando.',
+  { nombres: ['Florencia Pennacchi'], desde: 2005, lugar: 'Neuquina, falta de Buenos Aires desde 2005', trata: true,
     historia: 'Era de Neuquén y se había mudado a Buenos Aires para estudiar. Falta desde el 16 de marzo de 2005. Su familia, sus amistades y sus compañeras de estudio la buscan desde entonces.',
     fuentes: [['La Nación', 'https://www.lanacion.com.ar/comunidad/mujeres-perdidas-nid25022023/'], ['Revista Haroldo', 'https://revistaharoldo.com.ar/nota.php?id=498']] },
 
-  { nombres: ['Johana Ramallo'], anios: [2019], desde: 2017, lugar: 'La Plata, 2017', trata: true,
-    breve: 'Platense, mamá de una nena. Su mamá, Marta, la buscó en cada marcha.',
+  { nombres: ['Johana Ramallo'], desde: 2017, lugar: 'La Plata, 2017', trata: true,
     historia: 'Era de La Plata y tenía una hija. Faltó el 26 de julio de 2017. Su mamá, Marta, la buscó en cada marcha. La causa investiga una red de explotación sexual.',
     fuentes: [['La Nación', 'https://www.lanacion.com.ar/seguridad/reactivan-la-investigacion-por-el-femicidio-de-johana-ramallo-en-la-plata-nid20062021/'], ['ANRed', 'https://www.anred.org/johana-ramallo-la-red-criminal/'], ['Observatorio Lucía Pérez', 'https://observatorioluciaperez.org/femicidios/johana-lujan-ramallo/']] },
 
-  { nombres: ['Sandra Cabrera'], anios: [2004], desde: 2004, lugar: 'Rosario, 2004',
-    breve: 'Dirigenta de las trabajadoras sexuales de Rosario. Denunció la explotación de niñas y a la policía que la amparaba.',
+  { nombres: ['Sandra Cabrera'], desde: 2004, lugar: 'Rosario, 2004',
     historia: 'Llegó a Rosario desde San Juan y fue secretaria general de AMMAR, el sindicato de trabajadoras sexuales. Recorría las calles para que sus compañeras conocieran sus derechos, y denunció la explotación sexual de niñas y la complicidad policial.',
     fuentes: [['Observatorio Lucía Pérez', 'https://observatorioluciaperez.org/las-olvidadas/'], ['ATE', 'https://ate.org.ar/260128-cabrera-rosario/'], ['Redacción Rosario', 'https://redaccionrosario.com/2021/01/30/la-garra-y-la-experiencia/']] },
 
   /* mujeres que murieron en una lucha */
-  { nombres: ['Hilda Guerrero de Molina'], anios: [], desde: 1967, lugar: 'Bella Vista, Tucumán, 1967', lucha: true,
-    breve: 'Organizaba las ollas populares de los ingenios azucareros.',
+  { nombres: ['Hilda Guerrero de Molina'], desde: 1967, lugar: 'Bella Vista, Tucumán, 1967', lucha: true,
     historia: 'Nació en Santa Lucía, trabajó desde chica en los cañaverales y tuvo cuatro hijos. Organizaba las ollas populares contra el cierre de los ingenios. La mató la represión en una marcha de trabajadores. El archivo de la FOTIA, el sindicato azucarero, lleva su nombre.',
     fuentes: [['La Izquierda Diario', 'https://www.laizquierdadiario.com/A-48-anos-del-asesinato-de-la-luchadora-Hilda-Guerrero'], ['CONICET', 'https://www.conicet.gov.ar/?p=117656']] },
-  { nombres: ['Graciela Acosta', 'Yanina García'], anios: [], desde: 2001, lugar: 'Villa Gobernador Gálvez y Rosario, 2001', lucha: true,
-    breve: 'Dos vecinas del Gran Rosario, víctimas de la represión de diciembre de 2001.',
+  { nombres: ['Graciela Acosta', 'Yanina García'], desde: 2001, lugar: 'Villa Gobernador Gálvez y Rosario, 2001', lucha: true,
     historia: 'Graciela militaba en su barrio, en Villa Gobernador Gálvez, y criaba sola a sus siete hijos. Yanina tenía 18 años y una nena chiquita. A las dos las mató la represión de diciembre de 2001.',
     fuentes: [['Tiempo Argentino', 'https://tiempoar.com.ar/ta_article/los-muertos-de-la-represion-tienen-nombre'], ['La Capital', 'https://www.lacapital.com.ar/politica/a-20-anos-del-estallido-familiares-las-victimas-frente-un-dolor-que-perdura-n10003912.html']] },
 ];
@@ -415,10 +395,16 @@ const MARCHAS = {
 };
 
 const M = window.motor, { T, S } = M, $ = i => document.getElementById(i);
-const delAnio = a => RECORDADAS.filter(r => r.anios.includes(+a));
 const GENTE = Object.entries(TERRITORIOS).flatMap(([prov, t]) => t.trim().split('\n').map(x => { const [nombre, lugar, anio, tipo, f] = x.split('|').map(v => v.trim()); return { nombre, lugar, anio: +anio || 0, tipo, f, prov }; }));
-/* de qué provincia es cada sede */
-const PROVINCIA = { 'Buenos Aires': ['Ciudad de Buenos Aires', 'Buenos Aires'], 'La Plata': ['Buenos Aires'], 'Mar del Plata': ['Buenos Aires'], Rosario: ['Santa Fe'], 'Termas de Río Hondo': ['Santiago del Estero'], Bariloche: ['Río Negro'], 'Paraná': ['Entre Ríos'], Posadas: ['Misiones'], Resistencia: ['Chaco'], Trelew: ['Chubut'] };
+/* los nombres del Observatorio, sin repetir a quienes ya están en la lista */
+const OBS = window.OBSERVATORIO, llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+if (OBS) {
+  const propias = {}; for (const g of GENTE) (propias[g.anio] = propias[g.anio] || []).push([llano(g.nombre).split(' '), g.prov]);
+  const esta = (n, a, prov) => { const p = new Set(llano(n).split(' ')); return [a - 1, a, a + 1, 0].some(y => (propias[y] || []).some(([q, pr]) => q.length > 1 && pr === prov && (q.every(w => p.has(w)) || p.size > 1 && [...p].every(w => q.includes(w))))); };
+  const suman = OBS.filas.trim().split('\n').map(x => { const [nombre, lugar, anio, prov] = x.split('|'); return { nombre, lugar, anio: +anio || 0, tipo: '', f: 'O', prov }; }).filter(g => g.nombre && !esta(g.nombre, g.anio, g.prov));
+  GENTE.push(...suman);
+}
 const junta = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
 
 document.head.insertAdjacentHTML('beforeend', `<style>
@@ -426,13 +412,14 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #presente .nom{margin:0;font:400 clamp(46px,13vmin,108px)/.98 "Caveat Brush",cursive;text-wrap:balance;max-width:9em;animation:nombrar .9s ease-out}
 #presente .nom.varias{font-size:clamp(33px,8.6vmin,66px);max-width:13em}#presente .por{margin:0;font:400 25px/1.1 "Caveat Brush",cursive;color:#ffcb3d}#presente .lug{margin:0;max-width:26em;text-wrap:balance;font:500 19px/1.3 Barlow,system-ui,sans-serif;color:#eadcf7}
 #presente button{min-height:60px;padding:8px 34px 12px;border:0;border-radius:22px 9px 26px 10px/12px 24px 10px 22px;background:#ffc72e;color:#33204f;font:400 36px/1 "Caveat Brush",cursive;box-shadow:3px 4px 0 #0006;cursor:pointer;touch-action:manipulation}
-#presente.voz{background:linear-gradient(#1c0b38cc 45%,#1c0b3833 75%,#1c0b3800)}#presente.voz button{background:none;box-shadow:none;color:#ffcb3d;font-size:clamp(46px,12vmin,92px);padding:0;text-shadow:0 3px 0 #1c0b38,0 0 20px #1c0b38}#presente.voz .nom,#presente.voz .lug{text-shadow:0 3px 0 #1c0b38,0 0 20px #1c0b38}
-#hud:has(#presente:not([hidden])) :is(#tactil,#bombo,#lema,#camino,#datos,#aviso){visibility:hidden}#hud:has(#presente:not([hidden])) #bPausa{z-index:7}
-@keyframes nombrar{from{opacity:0;transform:translateY(10px)}}@media(prefers-reduced-motion:reduce){#presente .nom{animation:none}}
+#presente button:focus-visible{outline:4px solid #fff8ea99;outline-offset:4px}
+#presente.voz{background:linear-gradient(#1c0b38d9 58%,#1c0b3855 76%,#1c0b3800)}#presente.voz button,#presente.voz button:focus-visible{outline:0}#presente.voz button{position:relative;cursor:default;background:none;box-shadow:none;border-radius:0;color:#ffcb3d;font-size:clamp(46px,12vmin,92px);padding:0 8px .26em;transform:rotate(-2deg);animation:gritar .38s cubic-bezier(.2,1.5,.4,1);text-shadow:0 3px 0 #1c0b38,0 0 20px #1c0b38}#presente.voz .nom,#presente.voz .lug{text-shadow:0 3px 0 #1c0b38,0 0 20px #1c0b38}
+#hud.nombrando #tactil,#hud.nombrando #bombo,#hud.nombrando #lema,#hud.nombrando #camino,#hud.nombrando #datos,#hud.nombrando #aviso{visibility:hidden}#hud.nombrando #bPausa{z-index:7}
+#presente.voz button::after{content:"";position:absolute;left:-3%;right:-3%;bottom:0;height:.24em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24' preserveAspectRatio='none'%3E%3Cpath d='M3 15C40 7 92 5 150 6s108 1 146-3c-30 7-62 8-92 10 30-1 58-1 84 1-52 1-112 1-168 5-44 3-82 3-106 1 20-3 38-5 56-6-24 0-48 1-67 1z' fill='%23e3154f'/%3E%3C/svg%3E") center/100% 100% no-repeat;transform-origin:0 50%;animation:pincelada .42s .12s ease-out both}
+@keyframes gritar{from{transform:rotate(-2deg) scale(.7)}}@keyframes pincelada{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes nombrar{from{opacity:0;transform:translateY(10px)}}@media(prefers-reduced-motion:reduce){#presente .nom,#presente.voz button,#presente.voz button::after{animation:none}}
 @media(max-height:480px){#presente{gap:6px;padding-top:14px}#presente .por{font-size:20px}#presente .lug{font-size:16px}#presente .nom{font-size:40px;max-width:none}#presente .nom.varias{font-size:28px;max-width:20em}#presente button{min-height:48px;font-size:28px;padding:4px 26px 8px}#presente.voz button{font-size:42px}}
-.nombramos{margin:12px auto 4px;padding:10px 15px 11px;max-width:27em;border-left:5px solid #7a3fc0;border-radius:3px 10px 8px 3px;background:#eadcf7;color:#33204f;text-align:left;font:500 16px/1.35 Barlow,system-ui,sans-serif}.nombramos span+b{margin-top:9px}.nombramos b{display:block;font:400 23px/1.05 "Caveat Brush",cursive;color:#5a2494;margin-bottom:3px}
-#mesa.cierre .nombramos{display:block;margin:0;font-size:16px}@media(max-aspect-ratio:115/100){#mesa.cierre:has(.nombramos){max-height:74%;gap:9px;padding:16px 18px 18px}}@media(max-height:480px){#mesa.cierre .nombramos{font-size:14px;padding:6px 11px}#mesa.cierre .nombramos b{font-size:19px}}
-.sep:not(#x){margin:26px 0 0!important;font:400 31px/1.05 "Caveat Brush",cursive!important;color:#b3164a!important}#caja details{border-top:2px dashed #5a249455}#caja summary{min-height:48px;display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:700;font-size:18px;list-style:none}#caja summary::-webkit-details-marker{display:none}#caja summary::before{content:"▸";color:#7a3fc0}#caja details[open] summary::before{content:"▾"}#caja summary span{padding:1px 9px;border-radius:11px;background:#5a2494;color:#fff;font-size:14px}.todas{list-style:none;padding:0;margin:0 0 10px}.todas li{padding:5px 0;line-height:1.3}.todas i{display:inline-block;padding:0 8px;border-radius:9px;background:#fff8ea;color:#5a2494;font:600 13px/1.5 Barlow,system-ui,sans-serif}
+.sep:not(#x){margin:26px 0 0!important;font:400 31px/1.05 "Caveat Brush",cursive!important;color:#b3164a!important}#caja details{border-top:2px dashed #5a249455}#caja summary{min-height:48px;display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:700;font-size:18px;list-style:none}#caja summary::-webkit-details-marker{display:none}#caja summary::before{content:"▸";color:#7a3fc0}#caja details[open] summary::before{content:"▾"}#caja summary span{padding:1px 9px;border-radius:11px;background:#5a2494;color:#fff;font-size:14px}.busca{display:block;margin:12px 0 4px;font-weight:600}.busca input{display:block;box-sizing:border-box;width:100%;min-height:48px;margin-top:5px;padding:8px 12px;border:2px solid #7a3fc0;border-radius:9px;background:#fffdf6;color:#33204f;font:500 18px Barlow,system-ui,sans-serif}#caja .ano{margin:12px 0 2px;font:800 17px/1.2 Barlow,system-ui,sans-serif;color:#5a2494}.todas{list-style:none;padding:0;margin:0 0 10px}.todas li{padding:5px 0;line-height:1.3}.todas i{display:inline-block;padding:0 8px;border-radius:9px;background:#fff8ea;color:#5a2494;font:600 13px/1.5 Barlow,system-ui,sans-serif}
 .memorial{list-style:none;padding:0;margin:14px 0 0}.memorial li{padding:15px 0 14px;border-top:2px dashed #5a249455}.memorial h3{margin:0;font:400 28px/1.02 "Caveat Brush",cursive;color:#5a2494}.memorial .lg{margin:3px 0 0;font-weight:600;font-size:15px}.memorial p{margin:7px 0 0}
 #caja .l144{margin:18px 0 4px;padding:14px 17px;border-radius:12px 7px 14px 8px;background:#5a2494;color:#fff}#caja .l144 p{margin:4px 0 0;color:#fff}#caja .l144 a:not(#x){color:#ffd95e;font-weight:800;font-size:22px}
 </style>`);
@@ -442,6 +429,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
    si nadie lo toca, después de unos segundos responde la multitud. */
 $('hud').insertAdjacentHTML('beforeend', '<div id="presente" role="group" aria-label="Las nombramos" hidden><p class="por"></p><p class="nom" aria-live="polite"></p><p class="lug"></p><button type="button">¡Presente!</button></div>');
 const caja = $('presente'), nom = caja.querySelector('.nom'), por = caja.querySelector('.por'), lug = caja.querySelector('.lug'), dice = caja.querySelector('button');
+new MutationObserver(() => $('hud').classList.toggle('nombrando', !caja.hidden)).observe(caja, { attributes: true, attributeFilter: ['hidden'] });
 const ESPERA = 10, RESPUESTA = 2;
 new MutationObserver(() => { if ($('hud').hidden) caja.hidden = true; }).observe($('hud'), { attributes: true, attributeFilter: ['hidden'] });
 const mostrar = c => { const [ns, l, grito] = c.lista[c.i]; c.t = 0; c.voz = false; caja.className = ''; nom.textContent = junta(ns); nom.classList.toggle('varias', ns.length > 1); por.textContent = c.por; dice.textContent = grito || (ns.length > 1 ? '¡Presentes!' : '¡Presente!'); nom.style.animation = 'none'; void nom.offsetWidth; nom.style.animation = ''; lug.textContent = l; caja.hidden = false; dice.disabled = false; dice.focus({ preventScroll: true }); };
@@ -457,7 +445,7 @@ function ceremonia(j, dt) {
   else if (c.t > RESPUESTA) { if (++c.i < c.lista.length) mostrar(c); else { j.ceremonia = null; caja.hidden = true; } }
 }
 
-/* ---------- 3. Carteles con nombres en la marcha ---------- */
+/* ---------- 2. Carteles con nombres en la marcha ---------- */
 function carteles(j) {
   const a = +j.n.anio, van = [...new Set([...(MARCHAS[a]?.[1] || []).flatMap(c => c[0]), ...RECORDADAS.filter(r => r.desde <= a).flatMap(r => r.nombres)])].slice(0, 16);
   j.nombradas = van.map(n => {
@@ -474,7 +462,7 @@ function llevar(j) {
 
 for (const C of [M.Marcha, window.comision?.Agua].filter(Boolean)) {
   const P = C.prototype;
-  if (Object.hasOwn(P, 'paso')) { const paso = P.paso; P.paso = function (dt) {
+  if (Object.prototype.hasOwnProperty.call(P, 'paso')) { const paso = P.paso; P.paso = function (dt) {
     if (!this.ceremonia) { const r = paso.call(this, dt); if (C === M.Marcha) llevar(this); return r; }
     if (!this.dentro) { /* la marcha espera quieta; al responder, levantan los brazos */
       this.dentro = true; ceremonia(this, dt);
@@ -488,42 +476,31 @@ for (const C of [M.Marcha, window.comision?.Agua].filter(Boolean)) {
   P.empezar = function () { empezar.call(this); caja.hidden = true; carteles(this); const m = MARCHAS[this.n.anio]; this.ceremonia = m ? { por: m[0], lista: m[1], i: 0, t: 0 } : null; };
   P.accion = function () { if (this.ceremonia) return responder(caja.hidden ? null : this.ceremonia); return accion.call(this); }; }
 
-/* ---------- 2. «La nombramos», al terminar un año ---------- */
-/* además de las historias, suma nombres de ese territorio y de ese momento */
-function bloque(n) {
-  const a = +n?.anio; if (!a || n.pausa) return null; const l = delAnio(a), ya = new Set(l.flatMap(r => r.nombres)), d = document.createElement('div'); d.className = 'nombramos';
-  const linea = (t, x) => { const b = document.createElement('b'), s = document.createElement('span'); b.textContent = t; s.textContent = x; d.append(b, s); };
-  for (const r of l) linea(`${r.nombres.length > 1 ? 'Las nombramos' : 'La nombramos'}: ${junta(r.nombres)}`, r.breve);
-  const lejos = g => g.anio ? Math.abs(g.anio - a) : 60, texto = q => junta(q.map(g => g.anio || g.lugar ? `${g.nombre} (${[g.lugar, g.anio || ''].filter(Boolean).join(', ')})` : g.nombre)) + '.', saca = f => { const q = GENTE.filter(g => !ya.has(g.nombre) && f(g)).sort((x, y) => (y.lugar === n.sede) - (x.lugar === n.sede) || lejos(x) - lejos(y)).slice(0, 3); q.forEach(g => ya.add(g.nombre)); return q; };
-  const prov = PROVINCIA[n.sede] || [n.sede], aca = saca(g => prov.includes(g.prov)), dia = l.length ? [] : saca(g => lejos(g) < 2);
-  if (aca.length) linea(l.length ? 'También de este territorio' : 'Las nombramos, de este territorio', texto(aca)); if (dia.length) linea('Y de esos años', texto(dia));
-  return d.children.length ? d : null;
-}
-/* se ve apenas termina el año: arriba del resultado, o justo antes de la insignia */
-const revisar = () => {
-  const c = $('caja'), m = $('mesa'), n = M.nivel;
-  if (!c.querySelector('.nombramos')) { const p = c.querySelector('.recuerdo'), g = c.querySelector('.granins:not(.falta)'); if (p) { const b = bloque(n); if (b) { if (c.querySelector('.est')) c.querySelector('h2').after(b); else p.before(b); } } else if (g) { const e = c.querySelector('.eta')?.textContent.match(/(19|20)\d\d/)?.[0], b = bloque(NIVELES.find(x => +x.anio === +e)); if (b) c.append(b); } }
-  const p = m?.querySelector('.recuerdo'); if (p && !m.querySelector('.nombramos')) { const r = delAnio(n?.anio)[0]; if (r) { const d = document.createElement('div'); d.className = 'nombramos'; const b = document.createElement('b'), t = document.createElement('span'); b.textContent = `${r.nombres.length > 1 ? 'Las nombramos' : 'La nombramos'}: ${junta(r.nombres)}`; t.textContent = r.breve; d.append(b, t); p.before(d); } }
-};
-const mirar = new MutationObserver(revisar); for (const i of ['caja', 'mesa']) if ($(i)) mirar.observe($(i), { childList: true });
-
-/* ---------- 4. La página «Memoria» ---------- */
+/* ---------- 3. La página «Memoria» ---------- */
 function memoria() {
   const ficha = r => `<li><h3>${junta(r.nombres)}</h3><p class="lg">${r.lugar}</p><p>${r.historia}</p><p class="fte">${r.fuentes.length > 1 ? 'Fuentes' : 'Fuente'}: ${r.fuentes.map(([t, u]) => `<a href="${encodeURI(u)}" target="_blank" rel="noopener">${t}</a>`).join(', ')}.</p></li>`;
-  const ROTULO = { t: 'transfemicidio o travesticidio', l: 'lesbicidio', d: 'la siguen buscando' }, reales = GENTE.length;
-  const lista = Object.keys(TERRITORIOS).map(p => { const q = GENTE.filter(g => g.prov === p), f = [...new Set(q.map(g => g.f))].filter(k => FUENTES[k]).map(k => FUENTES[k]); return `<details><summary>${p} <span>${q.length}</span></summary><ul class="todas">${q.map(g => `<li><b>${g.nombre}</b> ${[g.lugar, g.anio || ''].filter(Boolean).join(', ')}${g.tipo ? ` <i>${ROTULO[g.tipo]}</i>` : ''}</li>`).join('')}</ul>${f.length ? `<p class="fte">${f.length > 1 ? 'Fuentes' : 'Fuente'}: ${f.map(([t, u]) => `<a href="${encodeURI(u)}" target="_blank" rel="noopener">${t}</a>`).join(', ')}.</p>` : ''}</details>`; }).join('');
+  const ROTULO = { t: 'transfemicidio o travesticidio', l: 'lesbicidio', d: 'la siguen buscando' }, reales = GENTE.length.toLocaleString('es-AR');
+  const item = (g, prov) => `<li><b>${esc(g.nombre)}</b> ${esc([g.lugar, prov && g.prov in TERRITORIOS && g.prov !== g.lugar ? g.prov : '', g.anio || ''].filter(Boolean).join(', '))}${g.tipo ? ` <i>${ROTULO[g.tipo]}</i>` : ''}</li>`;
+  const reciente = (x, y) => y.anio - x.anio, provs = Object.keys(TERRITORIOS), lista = provs.map((p, i) => `<details data-p="${i}"><summary>${p} <span>${GENTE.filter(g => g.prov === p).length.toLocaleString('es-AR')}</span></summary></details>`).join('');
+  /* cada provincia se arma recién cuando se abre, con las más recientes primero */
+  const abrir = d => { if (!d.open || d.children.length > 1) return; const q = GENTE.filter(g => g.prov === provs[d.dataset.p]).sort(reciente), f = [...new Set(q.map(g => g.f))].filter(k => FUENTES[k]).map(k => FUENTES[k]); let y = null, h = ''; for (const g of q) { if (g.anio !== y) { h += `${y === null ? '' : '</ul>'}<h4 class="ano">${g.anio || 'Sin año confirmado'}</h4><ul class="todas">`; y = g.anio; } h += item(g); } d.insertAdjacentHTML('beforeend', `${h}</ul>${f.length ? `<p class="fte">${f.length > 1 ? 'Fuentes' : 'Fuente'}: ${f.map(([t, u]) => `<a href="${encodeURI(u)}" target="_blank" rel="noopener">${t}</a>`).join(', ')}.</p>` : ''}`); };
   const parte = (t, x, f) => `<h3 class="sep">${t}</h3>${x ? `<p>${x}</p>` : ''}<ul class="memorial">${RECORDADAS.filter(f).map(ficha).join('')}</ul>`;
-  M.panel(`<h2>Memoria</h2><p>En los Encuentros marchamos también por las que nos faltan. Acá nombramos a algunas víctimas de femicidio, travesticidio, transfemicidio, lesbicidio y trata.</p><p><b>Acá hay ${reales} nombres, y son muchas más.</b> El <a href="https://observatorioluciaperez.org/femicidios" target="_blank" rel="noopener">Observatorio Lucía Pérez</a> lleva un registro público de miles de casos.</p>
+  M.panel(`<h2>Memoria</h2><p>En los Encuentros marchamos también por las que nos faltan. Acá nombramos a algunas víctimas de femicidio, travesticidio, transfemicidio, lesbicidio y trata.</p><p><b>Acá hay ${reales} nombres, y son muchas más.</b> El <a href="https://observatorioluciaperez.org/femicidios" target="_blank" rel="noopener">Observatorio Lucía Pérez</a> lleva un registro público de miles de casos.${OBS ? ` De ahí viene la mayor parte de esta lista, al ${esc(OBS.fecha)}.${OBS.sinNombre ? ` También hay ${OBS.sinNombre.toLocaleString('es-AR')} de quienes no se informó el nombre.` : ''}` : ''}</p>
   <div class="l144"><p>Si vos o alguien que conocés vive violencia de género:</p><p><a href="tel:144">Llamá al 144</a></p><p>Es gratis y atiende las 24 horas, todos los días. En una emergencia, <a href="tel:911" style="font-size:inherit">911</a>.</p></div>
-  <h3 class="sep">Sus nombres, por territorio</h3><p>Tocá una provincia.</p>${lista}
+  <h3 class="sep">Sus nombres, por territorio</h3><label class="busca">Buscar un nombre o una localidad<input id="mBus" type="search" autocomplete="off"></label><div id="mRes" aria-live="polite"></div><p>O tocá una provincia.</p>${lista}
   ${parte('Trata, explotación sexual y desaparecidas', 'Muchas familias todavía preguntan dónde están.', r => r.trata)}
   ${parte('Quiénes eran', '', r => !r.trata && !r.lucha && !r.viajeras)}
   ${parte('Mujeres que murieron en una lucha', '', r => r.lucha)}
   ${parte('Compañeras que viajaban a un Encuentro', '', r => r.viajeras)}
   ${CONTACTO ? '<p id="mCon"></p>' : ''}<div class="botones"><button class="pri" id="bX">Volver</button></div>`, 'bX', 'mujer');
   if (CONTACTO) $('mCon').textContent = `¿Sos familiar, amiga o parte de una organización y querés corregir, sumar o sacar un nombre? Escribinos: ${CONTACTO}`;
+  $('caja').insertAdjacentHTML('beforeend', `<p class="fte">Memoria, versión ${VERSION}.</p>`);
   $('caja').scrollTop = 0; $('bX').onclick = M.cerrar;
+  $('caja').querySelectorAll('details').forEach(d => d.ontoggle = () => abrir(d));
+  let esperar; $('mBus').oninput = () => { clearTimeout(esperar); esperar = setTimeout(() => { const v = llano($('mBus')?.value || '').split(' ').filter(Boolean), R = $('mRes'); if (!R) return; if (v.join('').length < 3) { R.innerHTML = ''; return; } const q = GENTE.filter(g => { const t = ' ' + llano(`${g.nombre} ${g.lugar} ${g.prov} ${g.anio || ''}`); return v.every(w => t.includes(' ' + w)); }).sort(reciente); R.innerHTML = q.length ? `<p class="lg">${q.length > 60 ? `Hay ${q.length.toLocaleString('es-AR')}. Se ven las 60 más recientes.` : q.length === 1 ? 'Un nombre' : `${q.length} nombres`}</p><ul class="todas">${q.slice(0, 60).map(g => item(g, 1)).join('')}</ul>` : '<p class="lg">No está en esta lista.</p>'; }, 180); };
 }
 { const b = document.createElement('button'); b.type = 'button'; b.id = 'bMemoria'; b.textContent = 'Memoria'; b.onclick = memoria; $('bMujeres').after(b); }
-window.memoria = { abrir: memoria, RECORDADAS, GENTE, MARCHAS, bloque };
+/* para probar: ?marcha=2024 en la dirección va directo a la marcha de ese año */
+{ const a = +new URLSearchParams(location.search).get('marcha'), n = MARCHAS[a] && NIVELES.find(x => +x.anio === a); if (n) { let q = 0; const ya = () => { if (!document.body.classList.contains('lista') && q++ < 200) return setTimeout(ya, 100); juego.nivel(n.anio); juego.res = { seg: 90, pas: 32, totP: 47, llegaron: 26, totC: 39 }; juego.ir('marcha'); }; ya(); } }
+window.memoria = { version: VERSION, abrir: memoria, RECORDADAS, GENTE, MARCHAS };
 }
