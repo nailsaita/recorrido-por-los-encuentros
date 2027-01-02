@@ -94,7 +94,10 @@ const CANAS = ['#d9d9de', '#b9b9c2', '#f1efe9'].map(h => new T.Color(h)), BLANCO
 /* cada época tiene su ropa, sus autos, su luz y sus carteles: ver viaje.js */
 let EP = epocaDe(2026);
 const COLORES = new Map(), tono = h => { if (!COLORES.has(h)) COLORES.set(h, new T.Color(h)); return COLORES.get(h); };
-const fijarEpoca = n => { EP = epocaDe(n?.anio); const l = $('lienzo'); l.style.filter = calidad >= 1 ? EP.luz : ''; document.body.dataset.epoca = EP.k; };
+/* socorristas con peluca fucsia: hay crónicas desde el Encuentro de 2015 */
+const PELUCAS = 2015, FUCSIA = new T.Color('#ff1f93'); let anioGente = 1986;
+const peluca = (p, x) => { if (anioGente >= PELUCAS && p.edad === 'adulta' && x < .1) Object.assign(p, { pelo: FUCSIA, peinado: 6, barba: false, socorrista: true }); return p; };
+const fijarEpoca = n => { EP = epocaDe(n?.anio); if (n?.anio > 1900) anioGente = n.anio; const l = $('lienzo'); l.style.filter = calidad >= 1 ? EP.luz : ''; document.body.dataset.epoca = EP.k; };
 const nueva = (r = Math.random) => variar(({ x: 0, y: 0, z: 0, ry: 0, f: r() * 9, e: .92 + r() * .16, piel: col[PIEL[r() * PIEL.length | 0]], pelo: col[PELO[r() * 6 | 0]], ropa: tono((EP.ropa || ROPA)[r() * 9 | 0]), pant: tono((EP.pant || PANT)[r() * 5 | 0]) }));
 function variar(p) {
   const h = k => { const x = Math.sin(p.f * 917.3 + k * 78.233) * 43758.5453; return x - Math.floor(x); }, a = h(1);
@@ -102,7 +105,7 @@ function variar(p) {
   if (p.edad === 'infancia') { p.e = .58 + h(8) * .16; p.ancho = 1; p.mano = false; return p; }
   if (p.edad === 'mayor') { p.pelo = CANAS[h(8) * 3 | 0]; p.e *= .95; p.peinado = [1, 1, 3, 3, 0][h(9) * 5 | 0]; p.baston = h(10) < .45; if (h(11) < .24) { p.peinado = 5; p.pelo = BLANCO; } }
   p.silla = !p.baston && h(12) < .05; if (p.edad === 'adulta' && h(13) < .13) { p.barba = true; p.falda = false; p.peinado = h(14) < .75 ? 1 : 2; }
-  if (h(15) < .22) p.capa = h(16) * 14 | 0; p.flamea = p.silla || h(17) < .4; if (p.silla) p.falda = p.mano = false; return p;
+  if (h(15) < .22) p.capa = h(16) * 14 | 0; p.flamea = p.silla || h(17) < .4; if (p.silla) p.falda = p.mano = false; return peluca(p, h(18));
 }
 /* para grupos chicos: un mazo que se reparte en orden, así en cualquier grupo se cruzan identidades, edades y cuerpos */
 const MAZO = [
@@ -126,7 +129,7 @@ function mezcla(r = Math.random) {
   const p = nueva(r), c = MAZO[turno++ % MAZO.length], nena = c.edad === 'infancia';
   if (CANAS.includes(p.pelo) || p.pelo === BLANCO) p.pelo = col[PELO[r() * 4 | 0]];
   Object.assign(p, { capa: -1, barba: false, baston: false, silla: false, mano: false, falda: r() < .25, e: nena ? .6 + r() * .14 : .92 + r() * .16, ancho: nena ? 1 : .86 + r() * r() * .6, flamea: true }, c);
-  if (p.edad === 'mayor') p.pelo = p.peinado === 5 ? BLANCO : CANAS[r() * 3 | 0]; if (p.silla) p.falda = false; return p;
+  if (p.edad === 'mayor') p.pelo = p.peinado === 5 ? BLANCO : CANAS[r() * 3 | 0]; if (p.silla) p.falda = false; delete p.socorrista; return peluca(p, c.peinado === 2 ? 0 : 1);
 }
 /* banderas que algunas personas eligen llevar: en la espalda o en la mano. El número es el año desde el que se usa cada una */
 /* banderas de pueblos preexistentes. En niveles.js, "pueblos" dice cuáles van en cada año, según el territorio */
@@ -174,6 +177,8 @@ const P = {
   pelo3: cab([[casco(.214, .57), B, 0, 1.625, .012, .46], [esf(.1, 8, 6), B, 0, 1.865, .11], [new T.TorusGeometry(.066, .02, 4, 9), '#e8486f', 0, 1.8, .085, 1.1], [esf(.09, 6, 5), B, -.08, 1.755, -.1, 0, 0, .5, 1.2, .5, .7]]),
   pelo4: cab([[casco(.216, .58), B, 0, 1.625, .012, .44], ...[-1, 1].flatMap(s => [...(fino ? [0, 1, 2, 3, 4] : [0, 2, 4]).map(i => [esf(.056 - i * .004, 6, 5), B, s * (.185 + i * .012), 1.5 - i * .078, .03 - i * .024, 0, 0, 0, 1, fino ? 1.05 : 1.6, .9]), [esf(.03, 5, 4), '#ffcb3d', s * .234, 1.125, -.085], [esf(.03, 5, 4), B, s * .236, 1.085, -.09, 0, 0, 0, 1, 1.5, 1]])]),
   pelo5: cab([[casco(.228, .6), B, 0, 1.622, .008, .4], [new T.ConeGeometry(.21, .34, 4), B, 0, 1.42, .16, Math.PI - .25, 0, 0, 1, 1, .4], [esf(.045, 6, 5), B, 0, 1.4, -.1], [esf(.04, 5, 4), B, -.05, 1.37, -.1, 0, 0, .6, .6, 1.4, .6], [esf(.04, 5, 4), B, .05, 1.37, -.1, 0, 0, -.6, .6, 1.4, .6]]),
+  /* peluca: melena corta con flequillo */
+  pelo6: cab([[casco(.236, .56), B, 0, 1.625, .012, .5], ...[-1, 1].map(s => [esf(.1, 8, 6), B, s * .165, 1.52, .03, 0, 0, 0, .62, 1.5, 1.35]), [esf(.18, 9, 6), B, 0, 1.52, .1, 0, 0, 0, 1.05, .95, .6], [caja(.3, .085, .07), B, 0, 1.712, -.165, .25]]),
   falda: unir([[perfil([[.205, .93], [.24, .8], [.29, .6], [.345, .42], [.33, .415]], 12), B, 0, 0, 0, 0, 0, 0, 1, 1, .84]]),
   barba: cab([[esf(.135, 9, 6), B, 0, 1.478, -.05, 0, 0, 0, 1.02, .72, .95], [caja(.1, .024, .03), B, 0, 1.535, -.182]]),
   anteojos: cab([...[-1, 1].flatMap(s => [[new T.TorusGeometry(.045, .009, 4, 10), OJO, s * .072, 1.62, -.196], [caja(.01, .012, .17), OJO, s * .184, 1.625, -.095, 0, -s * .3]]), [caja(.04, .011, .012), OJO, 0, 1.625, -.2]]),
@@ -183,7 +188,7 @@ const P = {
   silla: unir([...[-1, 1].flatMap(s => [[new T.TorusGeometry(.31, .026, n(5, 3), n(16, 10)), B, s * .36, .33, .06, 0, Math.PI / 2], ...si([new T.TorusGeometry(.26, .012, 4, 14), '#e8e4f0', s * .395, .33, .06, 0, Math.PI / 2]), [cil(.05, .05, .06, 7), B, s * .36, .33, .06, 0, 0, Math.PI / 2], ...[0, 1, 2].map(i => [caja(.012, .6, .012), '#d8d4e4', s * .36, .33, .06, i * 1.047]), [cil(.08, .08, .04, 9), B, s * .27, .08, -.44, 0, 0, Math.PI / 2], [cil(.017, .017, .5, 5), B, s * .27, .74, .27], [caja(.05, .03, .36), B, s * .3, .74, .04], [caja(.14, .02, .14), B, s * .12, .14, -.5]]), [caja(.56, .05, .5), '#c8486a', 0, .49, 0], [caja(.54, .46, .04), '#c8486a', 0, .76, .27]]),
   palo: unir([[cil(.018, .02, 1.75, n(6, 4)), '#7a5a42', .42, 1.55, -.12]]),
 };
-for (const k of ['ropa', 'falda']) volumen(P[k], .74, 1.08); for (const k of ['pelo0', 'pelo1', 'pelo2', 'pelo3', 'pelo4']) volumen(P[k], .8, 1.12); return P;
+for (const k of ['ropa', 'falda']) volumen(P[k], .74, 1.08); for (const k of ['pelo0', 'pelo1', 'pelo2', 'pelo3', 'pelo4', 'pelo6']) volumen(P[k], .8, 1.12); return P;
 };
 const PARTES = armarCuerpo(1), LEJOS = armarCuerpo(.5);
 const TELA_MANO = new T.PlaneGeometry(.95, .62, 6, 2).translate(.9, 2.05, -.12);
@@ -206,7 +211,7 @@ const sorteo = (p, k) => { const x = Math.sin(p.f * 517.7 + k * 41.13) * 43758.5
 /* lo que hace cada persona cuando está quieta */
 const GESTOS = ['nada', 'cintura', 'charla', 'saluda', 'mate', 'nada', 'charla', 'cruza', 'saluda', 'cintura'], ALEGRIAS = ['palmas', 'puno', 'arriba', 'saluda2', 'puno', 'palmas', 'arriba'];
 const rasgos = p => { const g = p.rasgos = { calza: CALZADO[sorteo(p, 1) * 7 | 0], larga: sorteo(p, 2) < .55, gesto: GESTOS[sorteo(p, 3) * 10 | 0], alegre: ALEGRIAS[sorteo(p, 4) * 7 | 0], lentes: sorteo(p, 5) < (p.edad === 'mayor' ? .5 : .16), bolso: sorteo(p, 6) < .24, tono: BOLSOS[sorteo(p, 7) * 5 | 0], zurda: sorteo(p, 8) < .4 ? 0 : 1, mira: sorteo(p, 9) * 6.28 }; if (p.edad === 'infancia' && g.gesto === 'mate') g.gesto = 'saluda'; return g; };
-const CON = ['piel', 'cara', 'ropa', 'brazo', 'ante', 'mano', 'puno', 'muslo', 'canilla', 'zapato', 'pelo0', 'pelo1', 'pelo2', 'pelo3', 'pelo4', 'pelo5', 'falda', 'barba', 'anteojos', 'mochila', 'mate', 'baston', 'silla', 'palo'], DE_A_DOS = new Set(['brazo', 'ante', 'mano', 'puno', 'muslo', 'canilla', 'zapato']), SOMBREA = new Set(['piel', 'ropa', 'muslo', 'falda', 'silla', ...(tactil ? [] : ['brazo', 'ante', 'canilla'])]);
+const CON = ['piel', 'cara', 'ropa', 'brazo', 'ante', 'mano', 'puno', 'muslo', 'canilla', 'zapato', 'pelo0', 'pelo1', 'pelo2', 'pelo3', 'pelo4', 'pelo5', 'pelo6', 'falda', 'barba', 'anteojos', 'mochila', 'mate', 'baston', 'silla', 'palo'], DE_A_DOS = new Set(['brazo', 'ante', 'mano', 'puno', 'muslo', 'canilla', 'zapato']), SOMBREA = new Set(['piel', 'ropa', 'muslo', 'falda', 'silla', ...(tactil ? [] : ['brazo', 'ante', 'canilla'])]);
 class Gente {
   constructor(esc, n, partes = PARTES, k = 1) {
     this.k = k; this.fiesta = !!partes.fiesta; this.m = {}; this.c = {}; this.n = this.nc = 0; this.max = n; const poco = Math.ceil(n * .45);
@@ -798,7 +803,7 @@ class Ciudad {
       const b = hay.length ? hay[k % hay.length] : null, m = new T.Mesh(new T.PlaneGeometry(1.9, .95, 8, 2), ondear(new T.MeshLambertMaterial(b ? { map: telaDe(b[2]), side: T.DoubleSide } : { color: ['#7a4bc2', '#ff4f7b', '#fff4df'][k % 3], side: T.DoubleSide }), 'transformed.z += sin(position.x * 3. + uT * 3.) * .05 * (.6 - position.y);')); m.position.set(x, 3.5, z + 1.06); esc.add(m); });
     /* gente que pasea por la vereda, sola, en pareja o en familia */
     [[0, 1], [1, 1], [3, 1], [0, 2], [1, 2], [3, 2], [1, 3], [2, 3], [0, 3], [3, 3]].forEach(([i, j], k) => { const v = .75 + r() * .7, d = r() * 88, s = r() < .5 ? 1 : -1, n = [2, 1, 3, 2, 1, 2, 1, 3, 2, 1][k]; for (let q = 0; q < n; q++) { const p = mezcla(r); if (k % 5 === 0) Object.assign(p, { edad: 'adulta', baston: false, silla: false, e: .95 + r() * .1 }); if (n === 3 && q === 1) Object.assign(p, { edad: 'infancia', e: .62, ancho: 1, barba: false, baston: false, silla: false, capa: -1 }); this.barrio.push(Object.assign(p, { bx: (i - 1.5) * PASO, bz: (j - 1.5) * PASO, d, v, s, q, junta: (q < n - 1 ? 1 : 0) | (q > 0 ? 2 : 0) })); } });
-    for (let k = 0; k < 5; k++) this.balcon.push(Object.assign(mezcla(r), { edad: 'infancia', e: .6 + r() * .12, ancho: 1, barba: false, baston: false, silla: false, capa: -1, peinado: k % 5, x: G + Math.cos(k * 1.26) * 4.4, y: .12, z: G + Math.sin(k * 1.26) * 4.4, juega: 1, k }));
+    for (let k = 0; k < 5; k++) this.balcon.push(Object.assign(mezcla(r), { edad: 'infancia', pelo: col['#2a1a14'], e: .6 + r() * .12, ancho: 1, barba: false, baston: false, silla: false, capa: -1, peinado: k % 5, x: G + Math.cos(k * 1.26) * 4.4, y: .12, z: G + Math.sin(k * 1.26) * 4.4, juega: 1, k }));
     ['#8a5a3a', '#2b2622', '#d9b48a', '#efe7da'].forEach((c, k) => { const m = perro(c); esc.add(m); this.perros.push({ m, bx: ([0, 3, 1, 0][k] - 1.5) * PASO, bz: ([1, 2, 3, 3][k] - 1.5) * PASO, d: k * 25, v: 2 + k * .4, s: k % 2 ? 1 : -1 }); });
   }
   /* recorre el borde de la manzana */
@@ -975,15 +980,15 @@ const sinTilde = t => t.normalize('NFD').replace(/[\u0300-\u0302\u0308]/g, '').t
 /* cada año con Encuentro es una aventura: su número coincide con el de la edición */
 const TIPOS = { letras: ['La palabra escondida', 'Armá una palabra con letras mezcladas.'], orden: ['La frase desordenada', 'Poné las palabras en su lugar.'], falta: ['Lo que falta', 'Descubrí la palabra que completa la frase.'], tema: ['Las palabras del taller', 'Encontrá todas las que son del tema.'], pintar: ['Pintar la bandera', 'Descubrí la frase letra por letra.'], unir: ['Uní los pares', 'Juntá cada cosa con la que le corresponde.'], sopa: ['Sopa de letras', 'Encontrá las palabras escondidas.'], grupos: ['Cuatro grupos', 'Descubrí qué palabras van juntas.'],
   viandas: ['Las viandas', 'Atendé la fila antes de que empiecen los talleres.'], plaza: ['La plaza político cultural', 'Ubicá los seis puestos según lo que pide cada uno.'], comision: ['Un día en la comisión', 'Mandá al equipo justo adonde hace falta.'],
-  mosaico: ['El mosaico de Zanon', 'Girá y ubicá las cerámicas hasta completar el mural.'], barrios: ['La marcha por los barrios', 'Trazá un camino que pase por todas las casas.'], postal: ['La otra postal', 'Raspá la postal turística y descubrí qué esconde.'], pegatina: ['Pegatina de madrugada', 'Pegá los afiches del paro antes de que amanezca.'], bandera: ['La bandera y el viento', 'Sostené entre todxs la bandera del aborto legal.'] };
+  mosaico: ['El mosaico de Zanon', 'Girá y ubicá las cerámicas hasta completar el mural.'], barrios: ['La marcha por los barrios', 'Trazá un camino que pase por todas las casas.'], postal: ['La otra postal', 'Raspá la postal turística y descubrí qué esconde.'], linea: ['La línea rosa', 'Atendé las llamadas y tejé la red de socorristas.'], pegatina: ['Pegatina de madrugada', 'Pegá los afiches del paro antes de que amanezca.'], bandera: ['La bandera y el viento', 'Sostené entre todxs la bandera del aborto legal.'] };
 /* años que se juegan desde la comisión organizadora (comision.js) */
-const deComision = a => ['viandas', 'plaza', 'comision', 'pegatina', 'bandera'].includes(PALABRAS[a]?.tipo), conManos = a => ['mosaico', 'barrios', 'postal'].includes(PALABRAS[a]?.tipo);
-const etiqueta = n => n.ruta ? 'Viaje en micro' : !PALABRAS[n.anio] ? 'Sin Encuentro' : ['pegatina', 'bandera'].includes(PALABRAS[n.anio].tipo) ? 'En la calle' : deComision(n.anio) ? 'En la comisión' : conManos(n.anio) ? 'Con las manos' : 'Con palabras';
+const deComision = a => ['viandas', 'plaza', 'comision', 'pegatina', 'bandera'].includes(PALABRAS[a]?.tipo), conManos = a => ['mosaico', 'barrios', 'postal', 'linea'].includes(PALABRAS[a]?.tipo);
+const etiqueta = n => n.ruta ? 'Viaje en micro' : !PALABRAS[n.anio] ? 'Sin Encuentro' : ['pegatina', 'bandera'].includes(PALABRAS[n.anio].tipo) ? 'En la calle' : deComision(n.anio) ? 'En la comisión' : PALABRAS[n.anio].tipo === 'linea' ? 'Acompañando' : conManos(n.anio) ? 'Con las manos' : 'Con palabras';
 const conAventura = () => NIVELES.filter(n => n.ruta || PALABRAS[n.anio]), cualEs = n => n.aventura || TIPOS[PALABRAS[n.anio].tipo];
 const numAv = n => `Aventura ${conAventura().indexOf(n) + 1} de ${conAventura().length}`;
 const loQueSigue = n => { const s = sigue(n); return !s ? '<p class="obj">¡Llegaste al final del recorrido! Son cuarenta años de Encuentros, y el próximo vuelve a Buenos Aires, donde empezó todo.</p>' : `<p class="obj">${conAventura().includes(s) ? `Terminaste esta aventura. Ahora viene otra: «${cualEs(s)[0]}», en ${s.sede} ${s.anio}.` : `Sigue ${s.anio}, un año sin Encuentro.`}</p>`; };
 const hechas = () => Object.keys(guardado.palabras ||= {}).filter(a => PALABRAS[a] && !deComision(a) && !conManos(a)).length, totalPal = () => Object.keys(PALABRAS).filter(a => !deComision(a) && !conManos(a)).length;
-const CONSIGNA = { letras: 'Tocá las letras para armar la palabra.', orden: 'Tocá las palabras en orden para armar la frase.', falta: 'Elegí la palabra que falta.', tema: 'Tocá todas las palabras que son del tema del taller.', pintar: 'Pintá la bandera: tocá letras hasta descubrir la frase.', unir: 'Uní cada cosa con su par: tocá una de la izquierda y después una de la derecha.', sopa: 'Encontrá las palabras: deslizá el dedo, o tocá la primera letra y después la última.', grupos: 'Hay cuatro grupos de cuatro palabras. Marcá las cuatro que van juntas y tocá Probar.', mosaico: 'Tocá una cerámica para elegirla. Si la tocás de nuevo, gira. Si tocás otra, cambian de lugar.', barrios: 'Llevá la marcha por todas las casas, sin pasar dos veces por la misma. Deslizá el dedo o tocá casa por casa.', postal: 'Abajo de esta Bariloche hay otra.' };
+const CONSIGNA = { letras: 'Tocá las letras para armar la palabra.', orden: 'Tocá las palabras en orden para armar la frase.', falta: 'Elegí la palabra que falta.', tema: 'Tocá todas las palabras que son del tema del taller.', pintar: 'Pintá la bandera: tocá letras hasta descubrir la frase.', unir: 'Uní cada cosa con su par: tocá una de la izquierda y después una de la derecha.', sopa: 'Encontrá las palabras: deslizá el dedo, o tocá la primera letra y después la última.', grupos: 'Hay cuatro grupos de cuatro palabras. Marcá las cuatro que van juntas y tocá Probar.', mosaico: 'Tocá una cerámica para elegirla. Si la tocás de nuevo, gira. Si tocás otra, cambian de lugar.', barrios: 'Llevá la marcha por todas las casas, sin pasar dos veces por la misma. Deslizá el dedo o tocá casa por casa.', postal: 'Abajo de esta Bariloche hay otra.', linea: 'Ese año, en Neuquén, La Revuelta abre Socorro Rosa: un teléfono para que nadie que decida abortar esté en soledad. Hoy te toca atender.' };
 /* el mural: guarda, sol, mano y horno, dibujados acá */
 function mural3x4() {
   const c = document.createElement('canvas'); c.width = 480; c.height = 640; const x = c.getContext('2d'), az = '#1f4f8a', oc = '#d98a2b', ro = '#b5412f', cr = '#fbf0d9', ve = '#3a7a5a', P = (col, ...p) => { x.fillStyle = col; x.beginPath(); p.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a, b)); x.closePath(); x.fill(); }, C = (col, a, b, r) => { x.fillStyle = col; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); };
@@ -997,7 +1002,11 @@ function mural3x4() {
 /* camino al azar que pasa una vez por cada casa: así siempre hay solución */
 function caminoPorBarrio(N, largo) { for (;;) { const p = [Math.random() * N * N | 0], v = new Set(p); for (let t = 0; t < 400 && p.length < largo; t++) { const a = p[p.length - 1], l = vecinas(a, N).filter(b => !v.has(b)); if (!l.length) break; const g = b => vecinas(b, N).filter(q => !v.has(q)).length, m = Math.min(...l.map(g)), q = l.filter(b => g(b) <= m + (Math.random() < .25 ? 1 : 0)), b = q[Math.random() * q.length | 0]; p.push(b); v.add(b); } if (p.length === largo) return p; } }
 const vecinas = (a, N) => { const x = a % N, y = a / N | 0; return [x && a - 1, x < N - 1 && a + 1, y && a - N, y < N - 1 && a + N].filter(b => b !== false && b !== 0 || (b === 0 && (a === 1 || a === N))); };
+/* juegos que viven en su propio archivo: se traen solos la primera vez, sin agregar nada en index.html */
+const traer = (archivo, nombre) => window[nombre] ? Promise.resolve(window[nombre]) : new Promise((ok, mal) => { const s = document.createElement('script'); s.src = archivo; s.onload = () => window[nombre] ? ok(window[nombre]) : mal(); s.onerror = mal; document.head.append(s); });
 const JUEGOS = {
+  /* Paraná 2010: está en linea-rosa.js */
+  linea(j, d, gana) { let f; j.textContent = 'Un momento…'; traer('linea-rosa.js?v=2', 'lineaRosa').then(abrir => { if (j.isConnected) f = abrir(j, d, gana, { S, calmo, ayuda: hay => { $('bAyuda').hidden = !hay; } }); }).catch(() => { j.textContent = 'No se pudo abrir este juego: falta el archivo linea-rosa.js.'; }); return () => f?.(); },
   /* Bariloche 1999: está en otra-postal.js */
   postal: (j, d, gana) => window.otraPostal(j, d, gana, { S, calmo, ayuda: hay => { $('bAyuda').hidden = !hay; } }),
   mosaico(j, d, gana) {
@@ -1106,10 +1115,10 @@ const JUEGOS = {
 };
 function parada(n) {
   const d = PALABRAS[n.anio]; S.ini(); nivel = n; elegir(n); if (deComision(n.anio)) return window.comision.abrir(d.tipo, n);
-  panel(`${d.tipo === 'postal' ? '' : postalDe(n) + pieDePostal(n)}<p class="eta">${numAv(n)} · ${cualEs(n)[0]}</p><h2>${n.sede} ${n.anio}</h2><p>${CONSIGNA[d.tipo]}${d.pista ? ` <b>Pista: ${d.pista}</b>` : ''}</p><div id="juego"></div><div id="premio" hidden><p class="obj">¡Bien ahí!</p><p>${d.dato}</p><p class="fte">${d.mas ? 'Fuentes' : 'Fuente'}: <a href="${encodeURI(d.fuente[1])}" target="_blank" rel="noopener">${d.fuente[0]}</a>${(d.mas || []).map(([t, u]) => `, <a href="${encodeURI(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}.${d.falta ? ' Todavía estamos juntando la historia de este Encuentro.' : ''}</p>${premioDe(n)}${loQueSigue(n)}</div><div class="botones"><button class="pri" id="bSig" hidden>Siguiente parada</button><button id="bAyuda">Una ayuda</button><button id="bX">Menú</button></div>`, '', `palabra ${epocaDe(n.anio).k}`);
+  panel(`${['postal', 'linea'].includes(d.tipo) ? '' : postalDe(n) + pieDePostal(n)}<p class="eta">${numAv(n)} · ${cualEs(n)[0]}</p><h2>${n.sede} ${n.anio}</h2><p>${CONSIGNA[d.tipo]}${d.pista ? ` <b>Pista: ${d.pista}</b>` : ''}</p><div id="juego"></div><div id="premio" hidden><p class="obj">¡Bien ahí!</p><p>${d.dato}</p><p class="fte">${d.mas ? 'Fuentes' : 'Fuente'}: <a href="${encodeURI(d.fuente[1])}" target="_blank" rel="noopener">${d.fuente[0]}</a>${(d.mas || []).map(([t, u]) => `, <a href="${encodeURI(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}.${d.falta ? ' Todavía estamos juntando la historia de este Encuentro.' : ''}</p>${premioDe(n)}${loQueSigue(n)}</div><div class="botones"><button class="pri" id="bSig" hidden>Siguiente parada</button><button id="bAyuda">Una ayuda</button><button id="bX">Menú</button></div>`, '', `palabra ${epocaDe(n.anio).k}`);
   $('caja').scrollTop = 0; $('bX').onclick = () => { cerrar(); verInsignias(); elegir(n); alaVista(); };
   const ayuda = JUEGOS[d.tipo]($('juego'), d, () => {
-    (guardado.palabras ||= {})[n.anio] = 1; guardar(); S.gana(); pintarHechas(); $('premio').hidden = false; $('bAyuda').hidden = true; $('premio').querySelector('.obj').textContent = conManos(n.anio) ? '¡Bien ahí! Quedó hermoso.' : `¡Bien ahí! Ya resolviste ${hechas()} de ${totalPal()} juegos de palabras.`;
+    (guardado.palabras ||= {})[n.anio] = 1; guardar(); S.gana(); pintarHechas(); $('premio').hidden = false; $('bAyuda').hidden = true; $('premio').querySelector('.obj').textContent = d.tipo === 'linea' ? '¡Bien ahí! Acompañar también es luchar.' : conManos(n.anio) ? '¡Bien ahí! Quedó hermoso.' : `¡Bien ahí! Ya resolviste ${hechas()} de ${totalPal()} juegos de palabras.`;
     const sig = sigue(n); if (sig) { $('bSig').hidden = false; $('bSig').textContent = `Seguir a ${sig.anio}`; $('bSig').onclick = () => seguir(sig); $('bSig').focus({ preventScroll: true }); } if (hechas() === totalPal() && !conManos(n.anio)) $('premio').querySelector('.obj').textContent = '¡Resolviste todas las paradas!';
     $('premio').scrollIntoView({ block: 'nearest', behavior: calmo ? 'auto' : 'smooth' });
   }); $('bAyuda').onclick = ayuda;
