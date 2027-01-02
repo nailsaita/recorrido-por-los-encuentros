@@ -18,7 +18,7 @@
    ===================================================================== */
 {
 /* cambia con cada entrega: se lee al final de la página Memoria, para saber qué está publicado */
-const VERSION = 7;
+const VERSION = 8;
 /* Mail o teléfono para que una familia pida corregir o sacar un nombre. Si queda vacío, no se muestra. */
 const CONTACTO = '';
 
@@ -490,6 +490,7 @@ function memoria() {
   <h3 class="sep">Sus nombres, por territorio</h3><label class="busca">Buscar un nombre o una localidad<input id="mBus" type="search" autocomplete="off"></label><div id="mRes" aria-live="polite"></div><p>O tocá una provincia.</p>${lista}
   ${parte('Trata, explotación sexual y desaparecidas', 'Muchas familias todavía preguntan dónde están.', r => r.trata)}
   ${parte('Quiénes eran', '', r => !r.trata && !r.lucha && !r.viajeras)}
+  <h3 class="sep">Las mariposas: por qué el 25 de noviembre</h3><p>Así llamaban a las hermanas Patria, Minerva y María Teresa Mirabal, de República Dominicana. Enfrentaron a la dictadura de Trujillo, que las asesinó el 25 de noviembre de 1960. En 1981, el primer Encuentro Feminista Latinoamericano propuso esa fecha como día contra la violencia hacia las mujeres, y después la adoptó la ONU.</p><p class="fte">Fuente: <a href="https://es.wikipedia.org/wiki/Hermanas_Mirabal" target="_blank" rel="noopener">Wikipedia</a>.</p>
   ${parte('Mujeres que murieron en una lucha', '', r => r.lucha)}
   ${parte('Compañeras que viajaban a un Encuentro', '', r => r.viajeras)}
   ${CONTACTO ? '<p id="mCon"></p>' : ''}<div class="botones"><button class="pri" id="bX">Volver</button></div>`, 'bX', 'mujer');

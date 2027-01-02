@@ -5,6 +5,8 @@ window.POSTALES = (() => {
   const PIEL = ['#b97a53', '#f0c6a0', '#6e4128', '#d79a6c', '#8f5a3a', '#e6b48c', '#c98d63'], PELO = ['#1c1520', '#3b2418', '#6b3f22', '#d9d9de', '#8f2f3c', '#171214', '#7a4bc2'], ROPA = ['#e8486f', '#7a4bc2', '#ffb52e', '#2f8f9d', '#ff7a45', '#fff4df', '#3f5f9a', '#d94f9a'];
   const VER = '#2fa35a', VIO = '#6a35a8', ROJ = '#c8303f', AZU = '#2f6fb0', NAR = '#e8762c', NEG = '#33204f';
   const r = (x, y, w, h, c, e = '') => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${c}" ${e}/>`, p = (d, c, e = '') => `<path d="${d}" fill="${c}" ${e}/>`, o = (x, y, q, c, e = '') => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(q)}" fill="${c}" ${e}/>`, l = (d, c, w = 2, e = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+  /* desde 2015, entre la gente hay socorristas con peluca fucsia */
+  let pelucas = false;
   /* una persona parada: base en (x, y) · brazo: 0 abajo, 1 uno en alto, 2 los dos · pan: pañuelo en la mano o al cuello */
   const per = (x, y, k, q, { brazo = q() * 3 | 0, pan = '', ropa = '', cuello = '', cabeza = '' } = {}) => {
     const s = PIEL[q() * 7 | 0], h = PELO[q() * 7 | 0], c = ropa || ROPA[q() * 8 | 0], t = q() * 4 | 0, L = q() < .5 ? -1 : 1, g = [`<g transform="translate(${f(x)} ${f(y)}) scale(${f(k)})">`];
@@ -12,7 +14,7 @@ window.POSTALES = (() => {
     const mano = a => { const X = a * 12, Y = -40; g.push(l(`M${a * 7} -21L${X} ${Y}`, s, 4)); if (pan && a === L) g.push(p(`M${X - 7} ${Y - 3}h14l-7 10z`, pan)); else g.push(o(X, Y - 1, 2.600, s)); };
     if (brazo === 2) { mano(-1); mano(1); } else if (brazo) mano(L);
     g.push(p('M-9 0q-1 -25 9 -25t9 25z', c), r(-2.500, -28, 5, 5, s), o(0, -33, 6.500, s), p(t === 3 ? 'M-6.800 -33a6.800 6.800 0 0 1 13.600 0q-7 -4 -13.600 0z' : 'M-6.900 -33a6.900 6.900 0 0 1 13.800 0q-3 -4 -7 -3.500t-6.800 3.500z', h), o(-2.300, -32.500, .9, '#241620'), o(2.300, -32.500, .9, '#241620'), l('M-2 -29.500q2 1.600 4 0', '#7a2a35', 1));
-    if (cuello) g.push(p('M-7 -25q7 4 14 0l-7 10z', cuello)); if (cabeza) g.push(p('M-7.500 -32q-1 -9 7.500 -9t7.500 9q-7.500 -5 -15 0zM-5 -29q5 5 10 0l-1 4h-8z', cabeza)); return g.join('') + '</g>';
+    if (pelucas && !cabeza && Math.round(x * 3 + y) % 8 === 0) g.push(p('M-9.500 -24q-2 -19 9.500 -19t9.500 19h-4.500q1 -8 -.5 -11h-9q-1.500 3 -.5 11z', '#ff1f93')); if (cuello) g.push(p('M-7 -25q7 4 14 0l-7 10z', cuello)); if (cabeza) g.push(p('M-7.500 -32q-1 -9 7.500 -9t7.500 9q-7.500 -5 -15 0zM-5 -29q5 5 10 0l-1 4h-8z', cabeza)); return g.join('') + '</g>';
   };
   /* la multitud: dos filas, atrás más chicas */
   const gente = (s, op = {}, n = 11, y = 150) => { const q = az(s * 31 + 7); let t = ''; for (let i = 0; i < n + 2; i++) t += per((i + .3 + q() * .3) * 320 / (n + 2), y - 13 + q() * 3, .74, q, op); for (let i = 0; i < n; i++) t += per((i + .35 + q() * .3) * 320 / n, y + 4 + q() * 3, 1, q, op); return t; };
@@ -75,6 +77,6 @@ window.POSTALES = (() => {
     2026: ['Tercera vez en Córdoba: 99 talleres', () => delNivel(2026), s => gente(s + 4, {}, 15, 132) + gente(s) + wiphala(26, 46, 1.1) + tela(256, 46, TRANS) + frente(s) + bandera('39° ENCUENTRO', VIO) + papel(11)],
   };
   /* la ciudad se corre hacia arriba para dejarle lugar a la gente */
-  return Object.fromEntries(Object.entries(P).map(([a, [frase, fuente, d]]) => [a, { frase, get fuente() { return fuente(); }, dibujo: () => `<g transform="translate(-13 -30) scale(1.080)">${CIUDADES[NIVELES.find(n => n.anio === +a).sede].lamina()}</g>${d(+a)}` }]));
+  return Object.fromEntries(Object.entries(P).map(([a, [frase, fuente, d]]) => [a, { frase, get fuente() { return fuente(); }, dibujo: () => (pelucas = +a >= 2015, `<g transform="translate(-13 -30) scale(1.080)">${CIUDADES[NIVELES.find(n => n.anio === +a).sede].lamina()}</g>${d(+a)}`) }]));
 })();
 const postalDe = n => { const P = POSTALES[n.anio]; return P ? `<svg class="lamina" viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${n.sede} ${n.anio}: ${P.frase}">${P.dibujo()}</svg>` : laminaDe(n.sede); };
